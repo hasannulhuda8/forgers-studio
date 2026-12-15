@@ -340,7 +340,32 @@ function drawCaseDressing(c,side){
    for(let i=0;i<12;i++){const t=i/11,x=150+278*t,y=196+42*Math.sin(t*Math.PI)-4*t;
      ctx.fillStyle=cols[i%4];ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+15,y+2);
      ctx.lineTo(x+7,y+17);ctx.closePath();ctx.fill();}
- }else if(idx===1){ // night-market lantern strings
+ }else if(idx===1){ // night-market lantern strings on bamboo poles
+   // support poles: the strings hang from something real
+   for(const px of[128,486]){
+     ctx.strokeStyle='#3a2a18';ctx.lineWidth=9;ctx.lineCap='round';
+     ctx.beginPath();ctx.moveTo(px,306);ctx.lineTo(px,146);ctx.stroke();
+     ctx.strokeStyle='#8a6438';ctx.lineWidth=5;
+     ctx.beginPath();ctx.moveTo(px-2,306);ctx.lineTo(px-2,146);ctx.stroke();
+     // bamboo joints
+     ctx.strokeStyle='rgba(40,26,12,.8)';ctx.lineWidth=2;
+     for(let jy=176;jy<300;jy+=34){
+       ctx.beginPath();ctx.moveTo(px-5,jy);ctx.lineTo(px+5,jy);ctx.stroke();}
+     // crossarm at the top, diagonal brace, stone base
+     ctx.strokeStyle='#3a2a18';ctx.lineWidth=6;
+     ctx.beginPath();ctx.moveTo(px-22,152);ctx.lineTo(px+22,152);ctx.stroke();
+     ctx.lineWidth=4.5;
+     const dir=px<300?1:-1;
+     ctx.beginPath();ctx.moveTo(px,196);ctx.lineTo(px+dir*30,306);ctx.stroke();
+     ctx.fillStyle='#232c3d';ctx.beginPath();
+     ctx.ellipse(px,308,20,7,0,0,7);ctx.fill();
+     ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(px,142,5,0,7);ctx.fill();
+     // rope wraps where the strings tie on
+     ctx.strokeStyle='#d9b878';ctx.lineWidth=2.6;
+     for(const wy of[156,194]){
+       ctx.beginPath();ctx.moveTo(px-6,wy);ctx.lineTo(px+6,wy+4);ctx.stroke();
+       ctx.beginPath();ctx.moveTo(px-6,wy+5);ctx.lineTo(px+6,wy+9);ctx.stroke();}
+   }
    for(const baseY of[158,196]){
      ctx.strokeStyle='rgba(255,220,170,.55)';ctx.lineWidth=1.8;
      ctx.beginPath();ctx.moveTo(128,baseY);ctx.quadraticCurveTo(300,baseY+44,486,baseY-6);ctx.stroke();
