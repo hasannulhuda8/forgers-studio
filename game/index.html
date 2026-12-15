@@ -63,7 +63,7 @@ const G={
  details:[], forgedCount:0, foundCount:0, brush:null, splats:[], rings:[],
  uv:1, hints:2, slow:0, msg:'', msgT:0, shake:0, paused:false,
  reticle:{x:464,y:330}, hover:null, toolChoice:null, lastGain:null, introT:0,
- stats:{accused:0,wrong:0,waitedBonus:0}, seed:7, shot:null, time:0,
+ stats:{accused:0,wrong:0,waitedBonus:0}, seed:7, shot:null, time:0, streak:0,
 };
 const PANEL={lx:36,rx:668,y:96,w:576,h:468};
 const plate=new Image(); plate.src='art/studio.jpg'; let plateOk=false;
@@ -96,7 +96,7 @@ function startCase(idx){
  G.nextForgeIn=2.2;
  G.msg='Watch the right canvas. He is painting NOW.';G.msgT=4;G.introT=2.6;
 }
-function newGame(){G.score=0;G.uv=1;G.hints=2;G.slow=0;G.stats={accused:0,wrong:0,waitedBonus:0};startCase(0);}
+function newGame(){G.score=0;G.uv=1;G.hints=2;G.slow=0;G.streak=0;G.stats={accused:0,wrong:0,waitedBonus:0};startCase(0);}
 function bonusOf(d){if(!d.forged||d.found)return 0;const age=G.elapsed-d.forgedAt;
  return age<8?1:age<16?2:age<26?3:age<38?4:5;}
 function maxBonus(){let m=0;for(const d of G.details)m=Math.max(m,bonusOf(d));return m;}
@@ -117,7 +117,8 @@ function accuse(px,py){
  for(const d of G.details){const dist=Math.hypot(px-d.x,py-d.y);
    if(dist<d.r+14&&dist<bd){bd=dist;best=d;}}
  if(best&&best.forged&&!best.found){
-   const b=bonusOf(best),gain=100*b;
+   const b=bonusOf(best),gain=100*b+25*Math.min(G.streak,4);
+   G.streak++;
    best.found=true;G.foundCount++;G.stats.accused++;G.score+=gain;
    if(b>1)G.stats.waitedBonus+=gain-100;
    G.lastGain={x:best.x,y:best.y,txt:'+'+gain+'  ×'+b,t:0};
@@ -126,7 +127,7 @@ function accuse(px,py){
    G.msgT=3.4;sfx.good();
    if(G.foundCount>=7)caseWon();
  }else{
-   G.integrity--;G.stats.wrong++;G.dryLeft=Math.max(0,G.dryLeft-4);G.shake=8;
+   G.integrity--;G.stats.wrong++;G.streak=0;G.dryLeft=Math.max(0,G.dryLeft-4);G.shake=8;
    G.splats.push({x:px,y:py,t:0});
    G.msg=best&&best.found?'Already accused. The canvas keeps drying.':
          best?'That detail is still original — he has not painted it yet.':
@@ -221,6 +222,7 @@ function drawPainting(ox,oy,side){
  for(let i=0;i<34;i++){const x=rng()*w,y=292+rng()*112,l=14+rng()*38;
    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+l,y);ctx.stroke();}
  drawTown(c,side,rng);
+ drawCaseDressing(c,side);
  drawLighthouse(c,side);
  drawBoat(c,side);
  drawDock(c,side);
@@ -295,6 +297,62 @@ function drawTown(c,side,rng){
    ctx.beginPath();ctx.moveTo(168+i*13,276);ctx.lineTo(181+i*13,276);
    ctx.lineTo(186+i*13,298);ctx.lineTo(163+i*13,298);ctx.closePath();ctx.fill();}
  ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(166,298,82,5);
+}
+function drawCaseDressing(c,side){
+ const idx=G.caseIdx;
+ if(idx===0){ // harbour bunting between the rooftops
+   ctx.strokeStyle='rgba(255,240,210,.7)';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(150,196);ctx.quadraticCurveTo(288,238,428,192);ctx.stroke();
+   const cols=['#e63950','#ffd166','#2ec4b6','#f2e7cf'];
+   for(let i=0;i<12;i++){const t=i/11,x=150+278*t,y=196+42*Math.sin(t*Math.PI)-4*t;
+     ctx.fillStyle=cols[i%4];ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+15,y+2);
+     ctx.lineTo(x+7,y+17);ctx.closePath();ctx.fill();}
+ }else if(idx===1){ // night-market lantern strings
+   for(const baseY of[158,196]){
+     ctx.strokeStyle='rgba(255,220,170,.55)';ctx.lineWidth=1.8;
+     ctx.beginPath();ctx.moveTo(128,baseY);ctx.quadraticCurveTo(300,baseY+44,486,baseY-6);ctx.stroke();
+     for(let i=0;i<9;i++){const t=i/8,x=140+336*t,y=baseY+40*Math.sin(t*Math.PI)-4*t;
+       const lg=ctx.createRadialGradient(x,y+12,1,x,y+12,20);
+       lg.addColorStop(0,'rgba(255,190,90,.85)');lg.addColorStop(1,'rgba(255,190,90,0)');
+       ctx.fillStyle=lg;ctx.beginPath();ctx.arc(x,y+12,20,0,7);ctx.fill();
+       ctx.fillStyle=i%2?'#ff8c42':'#ffd166';
+       ctx.beginPath();ctx.ellipse(x,y+12,8,10,0,0,7);ctx.fill();
+       ctx.strokeStyle='rgba(120,50,20,.7)';ctx.lineWidth=1.2;
+       ctx.beginPath();ctx.ellipse(x,y+12,8,10,0,0,7);ctx.stroke();}}
+ }else if(idx===2){ // observatory dome + telescope on the right hill
+   ctx.fillStyle='#1d3350';ctx.fillRect(478,238,64,34);
+   ctx.fillStyle='#9fc6d8';ctx.beginPath();ctx.arc(510,240,33,Math.PI,0);ctx.fill();
+   ctx.fillStyle='#274b73';ctx.beginPath();ctx.arc(510,240,33,Math.PI,Math.PI*1.5);ctx.fill();
+   ctx.strokeStyle='#0d1b3a';ctx.lineWidth=7;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(510,238);ctx.lineTo(548,196);ctx.stroke();
+   ctx.strokeStyle='#bfe9ff';ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(540,204);ctx.lineTo(552,192);ctx.stroke();
+   ctx.fillStyle='#ffd98a';ctx.fillRect(496,252,10,12);ctx.fillRect(518,252,10,12);
+ }else if(idx===3){ // rice-terrace contour lines across the hills
+   ctx.strokeStyle='rgba(220,255,210,.4)';ctx.lineWidth=2.4;
+   for(let r2=0;r2<5;r2++){ctx.beginPath();
+     ctx.moveTo(0,238+r2*11);
+     ctx.quadraticCurveTo(160,214+r2*11,320,236+r2*10);
+     ctx.quadraticCurveTo(460,252+r2*9,576,232+r2*10);ctx.stroke();}
+   // scarecrow in the flooded steps
+   ctx.strokeStyle='#2c2118';ctx.lineWidth=4;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(492,330);ctx.lineTo(492,286);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(468,300);ctx.lineTo(516,296);ctx.stroke();
+   ctx.fillStyle='#e8b06a';ctx.beginPath();ctx.arc(492,280,9,0,7);ctx.fill();
+   ctx.fillStyle='#9a5a34';ctx.fillRect(476,272,32,5);
+ }else{ // neon port signs
+   const signs=[[158,214,'BAR','#ff5ca8'],[408,206,'24H','#54ffb8'],[258,168,'HOTEL','#54c8ff']];
+   for(const[x,y,txt,col]of signs){
+     ctx.save();ctx.shadowColor=col;ctx.shadowBlur=16;
+     ctx.strokeStyle=col;ctx.lineWidth=2.4;rr(x,y,txt.length*13+14,26,6);ctx.stroke();
+     ctx.fillStyle=col;ctx.font='900 16px system-ui,sans-serif';ctx.textAlign='center';
+     ctx.fillText(txt,x+(txt.length*13+14)/2,y+19);ctx.restore();}
+ }
+ // harbour buoys with blinking lights, every case
+ for(const[bx,by,col]of[[286,386,'#ff5c5c'],[128,392,'#54ffb8']]){
+   ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(bx,by-14);ctx.lineTo(bx+9,by+6);
+   ctx.lineTo(bx-9,by+6);ctx.closePath();ctx.fill();
+   ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(bx-14,by+10,28,3);}
 }
 function drawLighthouse(c,side){
  // rocks
@@ -445,7 +503,7 @@ function drawBrush(){
  for(let i=0;i<9;i++){const a=i*2.7,d=26+((i*17)%30);
    ctx.beginPath();ctx.arc(PANEL.rx+b.x+Math.cos(a)*d,PANEL.y+b.y+Math.sin(a)*d*.7,
      2.6+((i*7)%4),0,7);ctx.fill();}
- ctx.save();ctx.translate(x,y);ctx.rotate(-.72);
+ ctx.save();ctx.translate(x,y);ctx.rotate(b.y<130?-1.18:-.72);
  ctx.fillStyle='#8a5a34';rr(-12,-152,24,112,10);ctx.fill();
  ctx.fillStyle='#c8ccd4';ctx.fillRect(-17,-44,34,30);
  ctx.fillStyle='#d90452';ctx.beginPath();ctx.moveTo(-17,-14);ctx.lineTo(17,-14);
@@ -484,7 +542,10 @@ function drawMarkers(){
  }
  if(G.lastGain&&G.lastGain.t<1.6){
    ctx.globalAlpha=1-G.lastGain.t/1.6;
-   ctx.fillStyle='#ffe066';ctx.font='900 30px system-ui,sans-serif';ctx.textAlign='center';
+   ctx.font='900 30px system-ui,sans-serif';ctx.textAlign='center';
+   ctx.strokeStyle='rgba(20,10,0,.85)';ctx.lineWidth=6;
+   ctx.strokeText(G.lastGain.txt,PANEL.rx+G.lastGain.x,PANEL.y+G.lastGain.y-46-G.lastGain.t*22);
+   ctx.fillStyle='#ffe066';
    ctx.fillText(G.lastGain.txt,PANEL.rx+G.lastGain.x,PANEL.y+G.lastGain.y-46-G.lastGain.t*22);
    ctx.globalAlpha=1;
  }
@@ -511,6 +572,8 @@ function drawPlay(){
  chip(786,16,104,'LEFT',String(leftCount()),'#ffe066');
  chip(898,16,118,'PAINT DRY',fmtT(G.dryLeft),G.dryLeft<20?'#ff5c5c':'#bfe9ff');
  chip(1024,16,104,'BONUS','×'+Math.max(1,maxBonus()),'#8affc1');
+ if(maxBonus()>=5){ctx.strokeStyle='rgba(138,255,193,'+(0.55+Math.sin(G.time*7)*0.4)+')';
+   ctx.lineWidth=3.4;rr(1024,16,104,44,9);ctx.stroke();}
  chip(1136,16,118,'SCORE',String(G.score));
  // dry bar
  ctx.fillStyle='rgba(255,255,255,.16)';rr(898,64,118,6,3);ctx.fill();
@@ -532,7 +595,7 @@ function drawPlay(){
  ctx.fillStyle='#9fb4cc';ctx.font='bold 15px system-ui,sans-serif';
  const nextTxt=G.forgedCount>=7?'all 7 details forged — accuse them before the paint dries':
    'next forgery in '+fmtT(G.nextForgeIn)+' · waiting raises a detail ×1→×5, but the paint keeps drying';
- ctx.fillText('FORECAST: '+nextTxt,28,648);
+ ctx.fillText('FORECAST: '+nextTxt+(G.streak>=2?'  ·  streak ×'+G.streak+' (+25 each)':''),28,648);
  ctx.fillText('Click a changed detail on either canvas · arrows + Enter accuse · U = UV · H = magnifier · P = pause',28,676);
  // integrity paint pots
  ctx.fillStyle='#9fb4cc';ctx.font='bold 12px system-ui,sans-serif';
@@ -748,7 +811,7 @@ function setupShot(name){
  }
  newGame();
  if(name==='hero'){
-   startCase(1);G.score=1240;G.elapsed=44;G.dryLeft=72;G.integrity=4;
+   startCase(1);G.score=1240;G.elapsed=44;G.dryLeft=72;G.integrity=4;G.streak=3;
    G.details.forEach((d,i)=>{if(i<5){d.forged=true;d.forgedAt=8+i*7;}
      if(i<2)d.found=true;});
    G.forgedCount=5;G.foundCount=2;G.nextForgeIn=6;
