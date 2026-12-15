@@ -693,7 +693,7 @@ function drawPlay(){
  const nextTxt=G.forgedCount>=7?'all 7 details forged — accuse them before the paint dries':
    'next forgery in '+fmtT(G.nextForgeIn)+' · waiting raises a detail ×1→×5, but the paint keeps drying';
  ctx.fillText('FORECAST: '+nextTxt+(G.streak>=2?'  ·  streak ×'+G.streak+' (+25 each)':''),28,648);
- ctx.fillText('Click a changed detail on either canvas · arrows + Enter accuse · U = UV · H = magnifier · P = pause',28,676);
+ ctx.fillText('Click a changed detail · red ring ✓ = accused, no ring = still hidden · U = UV · H = magnifier · P = pause',28,676);
  // integrity paint pots
  ctx.fillStyle='#9fb4cc';ctx.font='bold 12px system-ui,sans-serif';
  ctx.fillText('INTEGRITY',28,706);
