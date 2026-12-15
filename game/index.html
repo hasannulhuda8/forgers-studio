@@ -518,21 +518,39 @@ function drawDock(c,side){
  ctx.fillStyle='rgba(255,205,140,.14)';ctx.fillRect(0,412,576,4);
  // posts
  ctx.fillStyle='#1d150e';[36,150,300,452,548].forEach(x=>ctx.fillRect(x,398,11,42));
- // barrels (detail)
+ // barrels (detail): bulged staves, iron hoops, wooden top
  [[46,'#7a5230'],[84,'#8a5f36']].forEach(([x,col],i)=>{
-   ctx.fillStyle=(i===0&&detailState('barrel',side))?'#c1123f':col;
-   rr(x,420,34,42,8);ctx.fill();
-   ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=2.4;
-   ctx.beginPath();ctx.moveTo(x,432);ctx.lineTo(x+34,432);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(x,450);ctx.lineTo(x+34,450);ctx.stroke();});
- // crates
+   const body=(i===0&&detailState('barrel',side))?'#c1123f':col;
+   ctx.fillStyle=body;ctx.beginPath();
+   ctx.moveTo(x+3,420);ctx.quadraticCurveTo(x-3,441,x+3,462);
+   ctx.lineTo(x+31,462);ctx.quadraticCurveTo(x+37,441,x+31,420);
+   ctx.closePath();ctx.fill();
+   ctx.fillStyle='rgba(255,220,170,.35)';
+   ctx.beginPath();ctx.ellipse(x+17,420,14,4.4,0,0,7);ctx.fill();
+   ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1.6;
+   for(const sx of[8,17,26]){ctx.beginPath();
+     ctx.moveTo(x+sx,421);ctx.quadraticCurveTo(x+sx+(sx-17)*.22,441,x+sx,461);ctx.stroke();}
+   ctx.strokeStyle='#1c2432';ctx.lineWidth=3.2;
+   ctx.beginPath();ctx.moveTo(x-1,431);ctx.quadraticCurveTo(x+17,435,x+35,431);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(x-1,451);ctx.quadraticCurveTo(x+17,455,x+35,451);ctx.stroke();});
+ // crates with plank seams and corner nails
  ctx.fillStyle='#6e4c2c';ctx.fillRect(238,424,40,38);ctx.fillRect(272,434,32,28);
  ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=2.2;
  ctx.strokeRect(238,424,40,38);ctx.beginPath();ctx.moveTo(238,424);
  ctx.lineTo(278,462);ctx.moveTo(278,424);ctx.lineTo(238,462);ctx.stroke();
+ ctx.lineWidth=1.6;
+ ctx.beginPath();ctx.moveTo(238,437);ctx.lineTo(278,437);
+ ctx.moveTo(272,448);ctx.lineTo(304,448);ctx.stroke();
+ ctx.fillStyle='#2c2118';
+ for(const[nx,ny]of[[242,428],[274,428],[242,458],[274,458],[276,438],[300,458]]){
+   ctx.beginPath();ctx.arc(nx,ny,1.8,0,7);ctx.fill();}
  // sign (detail text/colour)
  const signForged=detailState('sign',side);
  ctx.fillStyle='#1d150e';ctx.fillRect(330,414,7,48);
+ // diagonal brace and stone foot holding the signpost up
+ ctx.strokeStyle='#1d150e';ctx.lineWidth=4.5;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(333,448);ctx.lineTo(306,464);ctx.stroke();
+ ctx.fillStyle='#232c3d';ctx.beginPath();ctx.ellipse(333,464,15,5,0,0,7);ctx.fill();
  ctx.fillStyle=signForged?'#123a5e':'#e8dcc0';rr(296,416,82,32,4);ctx.fill();
  ctx.strokeStyle='#7a5a2e';ctx.lineWidth=2.4;rr(296,416,82,32,4);ctx.stroke();
  ctx.fillStyle=signForged?'#bfe9ff':'#33455e';
@@ -547,11 +565,27 @@ function drawDock(c,side){
    ctx.moveTo(174,421);ctx.lineTo(179,412);ctx.lineTo(181,424);ctx.closePath();ctx.fill();
    ctx.strokeStyle='#10141f';ctx.lineWidth=5;ctx.lineCap='round';
    ctx.beginPath();ctx.moveTo(128,440);ctx.quadraticCurveTo(112,424,120,408);ctx.stroke();
-   ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(174,429,1.9,0,7);ctx.fill();}
- // lantern post (detail colour)
- ctx.strokeStyle='#141c2a';ctx.lineWidth=6;
+   // front paws, red collar with a bell, whiskers, both eyes
+   ctx.fillStyle='#10141f';
+   ctx.beginPath();ctx.ellipse(158,453,9,4.4,0,0,7);ctx.fill();
+   ctx.beginPath();ctx.ellipse(176,453,9,4.4,0,0,7);ctx.fill();
+   ctx.strokeStyle='#e63950';ctx.lineWidth=3.4;
+   ctx.beginPath();ctx.arc(168,437,8.5,.5,2.5);ctx.stroke();
+   ctx.fillStyle='#ffd166';ctx.beginPath();ctx.arc(168,446,3,0,7);ctx.fill();
+   ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.1;
+   for(const wy of[-2,1,4]){ctx.beginPath();
+     ctx.moveTo(178,433+wy);ctx.lineTo(190,431+wy*1.7);ctx.stroke();}
+   ctx.fillStyle='#ffd166';
+   ctx.beginPath();ctx.arc(167,429,1.9,0,7);ctx.fill();
+   ctx.beginPath();ctx.arc(175,429,1.9,0,7);ctx.fill();}
+ // lantern post (detail colour): foot, brace under the arm, hanging hook
+ ctx.fillStyle='#232c3d';ctx.beginPath();ctx.ellipse(522,455,17,6,0,0,7);ctx.fill();
+ ctx.strokeStyle='#141c2a';ctx.lineWidth=6;ctx.lineCap='round';
  ctx.beginPath();ctx.moveTo(522,452);ctx.lineTo(522,382);ctx.stroke();
  ctx.beginPath();ctx.moveTo(522,382);ctx.lineTo(500,382);ctx.stroke();
+ ctx.lineWidth=3.6;
+ ctx.beginPath();ctx.moveTo(522,402);ctx.lineTo(504,384);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(500,382);ctx.lineTo(500,388);ctx.stroke();
  const lanForged=detailState('lantern',side);
  const lg=ctx.createRadialGradient(500,398,2,500,398,42);
  lg.addColorStop(0,lanForged?'rgba(90,255,190,.9)':'rgba(255,205,120,.9)');
