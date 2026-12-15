@@ -348,10 +348,24 @@ function drawCaseDressing(c,side){
        const lg=ctx.createRadialGradient(x,y+12,1,x,y+12,20);
        lg.addColorStop(0,'rgba(255,190,90,.85)');lg.addColorStop(1,'rgba(255,190,90,0)');
        ctx.fillStyle=lg;ctx.beginPath();ctx.arc(x,y+12,20,0,7);ctx.fill();
+       // a real paper lantern: hook, caps, ribbed body, tassel —
+       // not just a glowing ball
+       ctx.strokeStyle='rgba(30,18,10,.9)';ctx.lineWidth=1.6;
+       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+5);ctx.stroke();
+       ctx.fillStyle='#7a2e1d';ctx.fillRect(x-5,y+5,10,3.4);
        ctx.fillStyle=i%2?'#ff8c42':'#ffd166';
-       ctx.beginPath();ctx.ellipse(x,y+12,8,10,0,0,7);ctx.fill();
-       ctx.strokeStyle='rgba(120,50,20,.7)';ctx.lineWidth=1.2;
-       ctx.beginPath();ctx.ellipse(x,y+12,8,10,0,0,7);ctx.stroke();}}
+       ctx.beginPath();ctx.ellipse(x,y+15,9,10.5,0,0,7);ctx.fill();
+       ctx.strokeStyle='rgba(140,60,20,.75)';ctx.lineWidth=1.1;
+       for(const rib of[-5.5,-2.8,0,2.8,5.5]){
+         ctx.beginPath();ctx.ellipse(x,y+15,Math.max(1.2,9-Math.abs(rib)*1.15),10.5,
+           0,0,7);ctx.stroke();}
+       ctx.beginPath();ctx.ellipse(x,y+15,9,10.5,0,0,7);ctx.stroke();
+       ctx.fillStyle='#7a2e1d';ctx.fillRect(x-5,y+24.6,10,3.4);
+       ctx.strokeStyle='#e63950';ctx.lineWidth=1.8;
+       ctx.beginPath();ctx.moveTo(x,y+28);ctx.lineTo(x,y+36);ctx.stroke();
+       ctx.fillStyle='#e63950';ctx.beginPath();
+       ctx.moveTo(x-3,y+36);ctx.lineTo(x+3,y+36);ctx.lineTo(x,y+42);
+       ctx.closePath();ctx.fill();}}
  }else if(idx===2){ // observatory dome + telescope on the right hill
    ctx.fillStyle='#1d3350';ctx.fillRect(478,238,64,34);
    ctx.fillStyle='#9fc6d8';ctx.beginPath();ctx.arc(510,240,33,Math.PI,0);ctx.fill();
