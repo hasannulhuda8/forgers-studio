@@ -709,7 +709,7 @@ function drawPlay(){
  ctx.fillText(c.name+' · score '+G.score+' · forged '+G.forgedCount+'/7',28,58);
  // clean cut: four chips only — case, left, paint dry, bonus
  chip(692,14,126,'CASE',(G.caseIdx+1)+' / 5');
- chip(832,14,126,'LEFT',String(leftCount()),'#ffe066');
+ chip(832,14,126,'DIFFERENCES LEFT',String(leftCount()),'#ffe066');
  chip(972,14,140,'PAINT DRY',fmtT(G.dryLeft),G.dryLeft<20?'#ff5c5c':'#bfe9ff');
  chip(1126,14,126,'BONUS','×'+Math.max(1,maxBonus()),'#8affc1');
  if(maxBonus()>=5){ctx.strokeStyle='rgba(138,255,193,'+(0.55+Math.sin(G.time*7)*0.4)+')';
