@@ -63,7 +63,7 @@ const G={
  details:[], forgedCount:0, foundCount:0, brush:null, splats:[], rings:[],
  uv:1, hints:2, slow:0, msg:'', msgT:0, shake:0, paused:false,
  reticle:{x:464,y:330}, hover:null, toolChoice:null, lastGain:null, introT:0,
- stats:{accused:0,wrong:0,waitedBonus:0}, seed:7, shot:null, time:0, streak:0,
+ stats:{accused:0,wrong:0,waitedBonus:0}, seed:7, shot:null, time:0, streak:0, log:[],
 };
 const PANEL={lx:36,rx:668,y:96,w:576,h:468};
 const plate=new Image(); plate.src='art/studio.jpg'; let plateOk=false;
@@ -119,7 +119,10 @@ function accuse(px,py){
  for(const d of G.details){const dist=Math.hypot(px-d.x,py-d.y);
    if(dist<d.r+14&&dist<bd){bd=dist;best=d;}}
  if(best&&best.forged&&!best.found){
-   const b=bonusOf(best),gain=100*b+25*Math.min(G.streak,4);
+   const b=bonusOf(best),streakBonus=25*Math.min(G.streak,4),gain=100*b+streakBonus;
+   G.log.unshift(best.id+' accused · base 100 ×'+b+' wait'+
+     (streakBonus?' + '+streakBonus+' streak':'')+' = +'+gain);
+   G.log=G.log.slice(0,3);
    G.streak++;
    best.found=true;G.foundCount++;G.stats.accused++;G.score+=gain;
    if(b>1)G.stats.waitedBonus+=gain-100;
@@ -130,6 +133,8 @@ function accuse(px,py){
    if(G.foundCount>=7)caseWon();
  }else{
    G.integrity--;G.stats.wrong++;G.streak=0;G.dryLeft=Math.max(0,G.dryLeft-4);G.shake=8;
+   G.log.unshift('false accusation · integrity −1 · paint dries 4s faster');
+   G.log=G.log.slice(0,3);
    G.splats.push({x:px,y:py,t:0});
    G.msg=best&&best.found?'Already accused. The canvas keeps drying.':
          best?'That detail is still original — he has not painted it yet.':
@@ -235,6 +240,12 @@ function drawPainting(ox,oy,side){
  ctx.strokeStyle='rgba(220,240,255,.20)';ctx.lineWidth=2;
  for(let i=0;i<34;i++){const x=rng()*w,y=292+rng()*112,l=14+rng()*38;
    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+l,y);ctx.stroke();}
+ // contact shadows grounding town, lighthouse and boat in the plate
+ ctx.fillStyle='rgba(4,4,14,.42)';
+ ctx.beginPath();ctx.ellipse(300,304,176,13,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(96,306,44,9,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(470,402,74,10,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(206,382,42,7,0,0,7);ctx.fill();
  drawTown(c,side,rng);
  drawCaseDressing(c,side);
  drawLighthouse(c,side);
@@ -265,6 +276,14 @@ function drawPainting(ox,oy,side){
  ctx.globalAlpha=.05;ctx.fillStyle='#fff';
  for(let i=0;i<130;i++)ctx.fillRect(rng()*w,rng()*h,7,1.6);
  ctx.globalAlpha=1;
+ // impasto glaze over the flat objects, so town, boat and lighthouse
+ // sit inside the same oil painting as the plate behind them
+ if(harborOk){
+   ctx.globalCompositeOperation='overlay';
+   ctx.globalAlpha=.20;ctx.drawImage(harbor,0,0,w,h);
+   ctx.globalAlpha=.12;ctx.drawImage(harbor,-40,-30,w+80,h+60);
+   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ }
  ctx.restore();
 }
 function drawTown(c,side,rng){
@@ -623,6 +642,15 @@ function drawPlay(){
  button(880,606,118,52,'UV LAMP ×'+G.uv,'#7a3aff',G.uv>0);
  button(1010,606,128,52,'MAGNIFIER ×'+G.hints,'#1e7a6e',G.hints>0);
  button(1150,606,102,52,G.paused?'RESUME':'PAUSE','#33455e',true);
+ // accusation ledger: every number explained, europa-nova style
+ if(G.log.length){
+   ctx.fillStyle='rgba(10,16,28,.82)';rr(872,664,380,50,9);ctx.fill();
+   ctx.strokeStyle='rgba(255,217,138,.4)';ctx.lineWidth=1.4;rr(872,664,380,50,9);ctx.stroke();
+   ctx.font='bold 12.5px system-ui,sans-serif';ctx.textAlign='left';
+   G.log.slice(0,2).forEach((line,i)=>{
+     ctx.fillStyle=i===0?'#ffe9b8':'#8fa5bd';
+     ctx.fillText((i===0?'▸ ':'  ')+line,884,684+i*19);});
+ }
  // expanding rings where accusations landed
  for(const r of G.rings){if(r.t>0.9)continue;
    ctx.globalAlpha=1-r.t/0.9;ctx.strokeStyle='#ffe066';ctx.lineWidth=4;
@@ -837,12 +865,16 @@ function setupShot(name){
    const sunD=G.details.find(d=>d.id==='sun')||G.details[1];
    G.lastGain={x:sunD.x-16,y:sunD.y+96,txt:'+300  ×3',t:.35};
    G.msg='Wet paint on the right canvas — a detail just changed.';
+   G.log=['sun accused · base 100 ×3 wait + 50 streak = +350',
+          'lamp accused · base 100 ×2 wait + 25 streak = +225'];
  }else if(name==='decision'){
    startCase(4);G.score=3120;G.elapsed=58;G.dryLeft=17;G.integrity=3;G.uv=2;G.hints=1;
    G.details.forEach((d,i)=>{if(i<7){d.forged=true;d.forgedAt=2+i*4;}
      if(i<4)d.found=true;});
    G.forgedCount=7;G.foundCount=4;G.nextForgeIn=0;
    G.msg='Bonus ×5 is ripe — accuse now, or risk the paint drying?';
+   G.log=['sign accused · base 100 ×4 wait + 75 streak = +475',
+          'false accusation · integrity −1 · paint dries 4s faster'];
  }else if(name==='signature'){
    startCase(2);G.score=1980;G.elapsed=36;G.dryLeft=54;G.integrity=5;
    G.details.forEach((d,i)=>{if(i<6){d.forged=true;d.forgedAt=5+i*5;}
@@ -851,6 +883,8 @@ function setupShot(name){
    const b=G.details[5];G.brush={x:b.x,y:b.y,t:.55,dur:1.15,id:b.id};
    if(G.details[3])G.details[3].revealed=3;
    G.msg='UV lamp: fresh paint glows violet. Caught mid-brushstroke!';
+   G.log=['clock accused · base 100 ×3 wait + 50 streak = +350',
+          'awning accused · base 100 ×2 wait + 25 streak = +225'];
  }
 }
 const params=new URLSearchParams(location.search);
