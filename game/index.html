@@ -341,7 +341,7 @@ function drawCaseDressing(c,side){
    ctx.fillStyle='#e8b06a';ctx.beginPath();ctx.arc(492,280,9,0,7);ctx.fill();
    ctx.fillStyle='#9a5a34';ctx.fillRect(476,272,32,5);
  }else{ // neon port signs
-   const signs=[[158,214,'BAR','#ff5ca8'],[408,206,'24H','#54ffb8'],[258,168,'HOTEL','#54c8ff']];
+   const signs=[[158,214,'BAR','#ff5ca8'],[408,206,'24H','#54ffb8'],[150,158,'HOTEL','#54c8ff']];
    for(const[x,y,txt,col]of signs){
      ctx.save();ctx.shadowColor=col;ctx.shadowBlur=16;
      ctx.strokeStyle=col;ctx.lineWidth=2.4;rr(x,y,txt.length*13+14,26,6);ctx.stroke();
