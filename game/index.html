@@ -67,6 +67,8 @@ const G={
 };
 const PANEL={lx:36,rx:668,y:96,w:576,h:468};
 const plate=new Image(); plate.src='art/studio.jpg'; let plateOk=false;
+const harbor=new Image(); harbor.src='art/harbor-plate.jpg'; let harborOk=false;
+harbor.onload=()=>{harborOk=true;};
 plate.onload=()=>{plateOk=true;};
 
 // ---------- audio ----------
@@ -170,10 +172,22 @@ function drawPainting(ox,oy,side){
  const c=CASES[G.caseIdx],w=PANEL.w,h=PANEL.h;
  ctx.save();ctx.beginPath();ctx.rect(ox,oy,w,h);ctx.clip();ctx.translate(ox,oy);
  const rng=mulberry(400+G.caseIdx*31);
- // sky
- let g=ctx.createLinearGradient(0,0,0,285);
- g.addColorStop(0,c.sky[0]);g.addColorStop(.62,c.sky[1]);g.addColorStop(1,c.sky[2]);
- ctx.fillStyle=g;ctx.fillRect(0,0,w,285);
+ // hand-painted impasto plate is the painting itself; case tint shifts its mood
+ let g;
+ if(harborOk){
+   ctx.drawImage(harbor,0,0,w,h);
+   ctx.globalCompositeOperation='multiply';
+   ctx.globalAlpha=.34;ctx.fillStyle=c.sky[1];ctx.fillRect(0,0,w,h);
+   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+   g=ctx.createLinearGradient(0,0,0,h);
+   g.addColorStop(0,'rgba(8,8,26,.20)');g.addColorStop(.55,'rgba(0,0,0,0)');
+   g.addColorStop(1,'rgba(4,6,18,.30)');
+   ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ }else{
+   g=ctx.createLinearGradient(0,0,0,285);
+   g.addColorStop(0,c.sky[0]);g.addColorStop(.62,c.sky[1]);g.addColorStop(1,c.sky[2]);
+   ctx.fillStyle=g;ctx.fillRect(0,0,w,285);
+ }
  // stars / sparks
  ctx.fillStyle='rgba(255,255,255,.75)';
  for(let i=0;i<46;i++){const x=rng()*w,y=rng()*150;ctx.globalAlpha=.25+rng()*.6;
@@ -190,8 +204,8 @@ function drawPainting(ox,oy,side){
  ctx.beginPath();ctx.arc(452,82,sunForged?27:34,0,7);ctx.fill();
  ctx.fillStyle=sunForged?'#d8f4ff':'#fff3cf';
  ctx.beginPath();ctx.arc(443,73,11,0,7);ctx.fill();
- // clouds
- ctx.fillStyle='rgba(255,225,190,.34)';
+ // clouds (the plate already carries painted clouds; keep only a whisper)
+ ctx.fillStyle=harborOk?'rgba(255,225,190,.10)':'rgba(255,225,190,.34)';
  for(let i=0;i<9;i++){const x=30+rng()*500,y=34+rng()*120,s=26+rng()*46;
    ctx.beginPath();ctx.ellipse(x,y,s,s*.30,0,0,7);ctx.fill();
    ctx.beginPath();ctx.ellipse(x+s*.5,y+7,s*.7,s*.24,0,0,7);ctx.fill();}
@@ -202,16 +216,16 @@ function drawPainting(ox,oy,side){
  for(let i=0;i<birds;i++){const[x,y]=birdPos[i];
    ctx.beginPath();ctx.moveTo(x-11,y);ctx.quadraticCurveTo(x-4,y-8,x,y);
    ctx.quadraticCurveTo(x+4,y-8,x+11,y);ctx.stroke();}
- // distant hills
- ctx.fillStyle=c.hill;ctx.beginPath();ctx.moveTo(0,272);
+ // distant hills (plate mountains show through when the plate is loaded)
+ if(!harborOk){ctx.fillStyle=c.hill;ctx.beginPath();ctx.moveTo(0,272);
  ctx.lineTo(70,196);ctx.lineTo(150,238);ctx.lineTo(250,178);ctx.lineTo(360,232);
  ctx.lineTo(470,186);ctx.lineTo(576,240);ctx.lineTo(576,285);ctx.lineTo(0,285);ctx.closePath();ctx.fill();
  ctx.fillStyle='rgba(255,255,255,.10)';ctx.beginPath();ctx.moveTo(250,178);
- ctx.lineTo(286,206);ctx.lineTo(226,208);ctx.closePath();ctx.fill();
- // water / ground
- g=ctx.createLinearGradient(0,278,0,h);
+ ctx.lineTo(286,206);ctx.lineTo(226,208);ctx.closePath();ctx.fill();}
+ // water / ground (plate water + reflections when loaded)
+ if(!harborOk){g=ctx.createLinearGradient(0,278,0,h);
  g.addColorStop(0,c.water[0]);g.addColorStop(1,c.water[1]);
- ctx.fillStyle=g;ctx.fillRect(0,278,w,h-278);
+ ctx.fillStyle=g;ctx.fillRect(0,278,w,h-278);}
  // sun reflection
  ctx.fillStyle=sunForged?'rgba(140,220,255,.5)':'rgba(255,190,110,.55)';
  for(let i=0;i<26;i++){const y=288+i*6.4,ww=16+((i*37)%44);
