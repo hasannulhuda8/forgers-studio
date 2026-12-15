@@ -205,10 +205,18 @@ function drawPainting(ox,oy,side){
  sg.addColorStop(.38,sunForged?'rgba(90,170,255,.45)':'rgba(255,170,90,.45)');
  sg.addColorStop(1,'rgba(255,170,90,0)');
  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(452,82,86,0,7);ctx.fill();
- ctx.fillStyle=sunForged?'#9fdcff':'#ffd98f';
- ctx.beginPath();ctx.arc(452,82,sunForged?27:34,0,7);ctx.fill();
- ctx.fillStyle=sunForged?'#d8f4ff':'#fff3cf';
- ctx.beginPath();ctx.arc(443,73,11,0,7);ctx.fill();
+ if(sunForged){
+   // absurd forgery: the sun repainted as a violet eclipse ring
+   ctx.fillStyle='#b26bff';ctx.beginPath();ctx.arc(452,82,40,0,7);ctx.fill();
+   ctx.fillStyle='#1b1030';ctx.beginPath();ctx.arc(452,82,29,0,7);ctx.fill();
+   ctx.strokeStyle='rgba(230,200,255,.95)';ctx.lineWidth=4;
+   ctx.beginPath();ctx.arc(452,82,40,0,7);ctx.stroke();
+ }else{
+   ctx.fillStyle='#ffd98f';
+   ctx.beginPath();ctx.arc(452,82,34,0,7);ctx.fill();
+   ctx.fillStyle='#fff3cf';
+   ctx.beginPath();ctx.arc(443,73,11,0,7);ctx.fill();
+ }
  // clouds (the plate already carries painted clouds; keep only a whisper)
  ctx.fillStyle=harborOk?'rgba(255,225,190,.10)':'rgba(255,225,190,.34)';
  for(let i=0;i<9;i++){const x=30+rng()*500,y=34+rng()*120,s=26+rng()*46;
@@ -698,19 +706,18 @@ function drawPlay(){
  ctx.textAlign='left';ctx.fillStyle='#fff3d9';
  ctx.font='900 25px Georgia,serif';ctx.fillText("THE FORGER'S STUDIO",28,34);
  ctx.fillStyle='#9fb4cc';ctx.font='bold 13px system-ui,sans-serif';
- ctx.fillText(c.name+' — accuse the wet details on the right canvas.',28,58);
- chip(548,16,104,'CASE',(G.caseIdx+1)+' / 5');
- chip(660,16,118,'FORGED',G.forgedCount+' / 7','#ff8fab');
- chip(786,16,104,'LEFT',String(leftCount()),'#ffe066');
- chip(898,16,118,'PAINT DRY',fmtT(G.dryLeft),G.dryLeft<20?'#ff5c5c':'#bfe9ff');
- chip(1024,16,104,'BONUS','×'+Math.max(1,maxBonus()),'#8affc1');
+ ctx.fillText(c.name+' · score '+G.score+' · forged '+G.forgedCount+'/7',28,58);
+ // clean cut: four chips only — case, left, paint dry, bonus
+ chip(692,14,126,'CASE',(G.caseIdx+1)+' / 5');
+ chip(832,14,126,'LEFT',String(leftCount()),'#ffe066');
+ chip(972,14,140,'PAINT DRY',fmtT(G.dryLeft),G.dryLeft<20?'#ff5c5c':'#bfe9ff');
+ chip(1126,14,126,'BONUS','×'+Math.max(1,maxBonus()),'#8affc1');
  if(maxBonus()>=5){ctx.strokeStyle='rgba(138,255,193,'+(0.55+Math.sin(G.time*7)*0.4)+')';
-   ctx.lineWidth=3.4;rr(1024,16,104,44,9);ctx.stroke();}
- chip(1136,16,118,'SCORE',String(G.score));
+   ctx.lineWidth=3.4;rr(1126,14,126,44,9);ctx.stroke();}
  // dry bar
- ctx.fillStyle='rgba(255,255,255,.16)';rr(898,64,118,6,3);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.16)';rr(972,62,140,6,3);ctx.fill();
  ctx.fillStyle=G.dryLeft<20?'#ff5c5c':'#54c8ff';
- rr(898,64,118*clamp(G.dryLeft/G.dryTotal,0,1),6,3);ctx.fill();
+ rr(972,62,140*clamp(G.dryLeft/G.dryTotal,0,1),6,3);ctx.fill();
  ctx.save();
  if(G.shake>0)ctx.translate((Math.random()-.5)*G.shake,(Math.random()-.5)*G.shake);
  drawPainting(PANEL.lx,PANEL.y,'left');
@@ -722,33 +729,25 @@ function drawPlay(){
  // bottom forecast + tools strip
  ctx.fillStyle='rgba(8,12,22,.9)';ctx.fillRect(0,584,W,136);
  ctx.fillStyle='#ffb35c';ctx.fillRect(0,584,W,3);
- ctx.textAlign='left';ctx.fillStyle='#fff3d9';ctx.font='bold 20px system-ui,sans-serif';
- ctx.fillText(G.msg||'',28,620);
- ctx.fillStyle='#9fb4cc';ctx.font='bold 15px system-ui,sans-serif';
- const nextTxt=G.forgedCount>=7?'all 7 details forged — accuse them before the paint dries':
-   'next forgery in '+fmtT(G.nextForgeIn)+' · waiting raises a detail ×1→×5, but the paint keeps drying';
- ctx.fillText('FORECAST: '+nextTxt+(G.streak>=2?'  ·  streak ×'+G.streak+' (+25 each)':''),28,648);
- ctx.fillText('Click a changed detail · red ring ✓ = accused, no ring = still hidden · U = UV · H = magnifier · P = pause',28,676);
+ ctx.textAlign='left';ctx.fillStyle='#fff3d9';ctx.font='bold 22px system-ui,sans-serif';
+ ctx.fillText(G.msg||'',28,628);
+ ctx.fillStyle='#9fb4cc';ctx.font='bold 16px system-ui,sans-serif';
+ const nextTxt=G.forgedCount>=7?'all 7 forged — accuse them before the paint dries':
+   'next forgery '+fmtT(G.nextForgeIn)+' · wait = bonus ×1→×5, paint keeps drying';
+ ctx.fillText(nextTxt+(G.streak>=2?'  ·  streak ×'+G.streak:''),28,660);
+ ctx.fillText('red ring ✓ = accused · no ring = still hidden',28,690);
  // integrity paint pots
  ctx.fillStyle='#9fb4cc';ctx.font='bold 12px system-ui,sans-serif';
- ctx.fillText('INTEGRITY',28,706);
+ ctx.fillText('INTEGRITY',470,706);
  for(let i=0;i<5;i++){ctx.fillStyle=i<G.integrity?'#ff2e63':'rgba(255,255,255,.18)';
-   rr(118+i*30,688,22,20,5);ctx.fill();}
- // permanent content inventory strip, europa-nova style
- ctx.fillStyle='rgba(255,217,138,.78)';ctx.font='bold 13px system-ui,sans-serif';ctx.textAlign='right';
- ctx.fillText('5 CASES · 35 FORGED DETAILS · 12 DETAIL KINDS · 3 TOOLS · ×5 WAIT BONUS · 1 LIVE BRUSH',856,706);
- ctx.textAlign='left';
+   rr(560+i*30,688,22,20,5);ctx.fill();}
  button(880,606,118,52,'UV LAMP ×'+G.uv,'#7a3aff',G.uv>0);
  button(1010,606,128,52,'MAGNIFIER ×'+G.hints,'#1e7a6e',G.hints>0);
  button(1150,606,102,52,G.paused?'RESUME':'PAUSE','#33455e',true);
- // accusation ledger: every number explained, europa-nova style
+ // clean cut: one quiet ledger line, numbers still explained
  if(G.log.length){
-   ctx.fillStyle='rgba(10,16,28,.66)';rr(872,664,380,50,9);ctx.fill();
-   ctx.strokeStyle='rgba(255,217,138,.28)';ctx.lineWidth=1.4;rr(872,664,380,50,9);ctx.stroke();
-   ctx.font='bold 12.5px system-ui,sans-serif';ctx.textAlign='left';
-   G.log.slice(0,2).forEach((line,i)=>{
-     ctx.fillStyle=i===0?'rgba(255,233,184,.88)':'rgba(143,165,189,.8)';
-     ctx.fillText((i===0?'▸ ':'  ')+line,884,684+i*19);});
+   ctx.fillStyle='rgba(255,233,184,.75)';ctx.font='bold 13px system-ui,sans-serif';
+   ctx.textAlign='right';ctx.fillText(G.log[0],1252,690);ctx.textAlign='left';
  }
  // expanding rings where accusations landed
  for(const r of G.rings){if(r.t>0.9)continue;
@@ -956,16 +955,18 @@ function setupShot(name){
  }
  newGame();
  if(name==='hero'){
+   // clean cut hero: one absurd change (eclipse sun), brush on it,
+   // one found marker, everything else quiet
    startCase(1);G.score=1240;G.elapsed=44;G.dryLeft=72;G.integrity=4;G.streak=3;
-   G.details.forEach((d,i)=>{if(i<5){d.forged=true;d.forgedAt=8+i*7;}
-     if(i<2)d.found=true;});
-   G.forgedCount=5;G.foundCount=2;G.nextForgeIn=6;
-   const b=G.details[4];G.brush={x:b.x,y:b.y,t:.45,dur:1.15,id:b.id};
-   const sunD=G.details.find(d=>d.id==='sun')||G.details[1];
-   G.lastGain={x:sunD.x-16,y:sunD.y+96,txt:'+300  ×3',t:.35};
-   G.msg='Wet paint on the right canvas — a detail just changed.';
-   G.log=['sun accused · base 100 ×3 wait + 50 streak = +350',
-          'lamp accused · base 100 ×2 wait + 25 streak = +225'];
+   G.details.forEach((d,i)=>{if(i<5){d.forged=true;d.forgedAt=8+i*7;}});
+   const sunD=G.details.find(d=>d.id==='sun');
+   const lampD=G.details.find(d=>d.id==='lamp');
+   if(sunD){sunD.forged=true;sunD.forgedAt=40;}
+   if(lampD){lampD.forged=true;lampD.found=true;}
+   G.forgedCount=5;G.foundCount=1;G.nextForgeIn=6;
+   if(sunD)G.brush={x:sunD.x,y:sunD.y,t:.45,dur:1.15,id:sunD.id};
+   G.msg='The forger is repainting the sun. Catch him.';
+   G.log=['lamp accused · base 100 ×2 wait + 25 streak = +225'];
  }else if(name==='decision'){
    startCase(4);G.score=3120;G.elapsed=58;G.dryLeft=17;G.integrity=3;G.uv=2;G.hints=1;
    G.details.forEach((d,i)=>{if(i<7){d.forged=true;d.forgedAt=2+i*4;}
@@ -980,7 +981,8 @@ function setupShot(name){
      if(i<3)d.found=true;});
    G.forgedCount=6;G.foundCount=3;G.nextForgeIn=4;
    const b=G.details[5];G.brush={x:b.x,y:b.y,t:.55,dur:1.15,id:b.id};
-   if(G.details[3])G.details[3].revealed=3;
+   const sunS=G.details.find(d=>d.id==='sun');
+   if(sunS){sunS.forged=true;sunS.revealed=3;}
    G.msg='UV lamp: fresh paint glows violet. Caught mid-brushstroke!';
    G.log=['clock accused · base 100 ×3 wait + 50 streak = +350',
           'awning accused · base 100 ×2 wait + 25 streak = +225'];
