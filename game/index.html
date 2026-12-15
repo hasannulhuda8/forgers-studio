@@ -634,16 +634,17 @@ function drawBrush(){
  for(let i=0;i<9;i++){const a=i*2.7,d=26+((i*17)%30);
    ctx.beginPath();ctx.arc(PANEL.rx+b.x+Math.cos(a)*d,PANEL.y+b.y+Math.sin(a)*d*.7,
      2.6+((i*7)%4),0,7);ctx.fill();}
- ctx.save();ctx.translate(x,y);ctx.rotate(b.y<130?-1.18:-.72);
+ ctx.save();ctx.translate(x,y);ctx.rotate(b.y<130?-1.18:-.72);ctx.scale(1.2,1.2);
  ctx.fillStyle='#8a5a34';rr(-12,-152,24,112,10);ctx.fill();
  ctx.fillStyle='#c8ccd4';ctx.fillRect(-17,-44,34,30);
  ctx.fillStyle='#d90452';ctx.beginPath();ctx.moveTo(-17,-14);ctx.lineTo(17,-14);
  ctx.lineTo(6,26);ctx.lineTo(-6,26);ctx.closePath();ctx.fill();
  ctx.restore();
- const labelY=Math.max(108,y-168);
- ctx.fillStyle='#d90452';rr(x-74,labelY,148,30,15);ctx.fill();
- ctx.fillStyle='#fff';ctx.font='900 16px system-ui,sans-serif';ctx.textAlign='center';
- ctx.fillText('FORGING NOW!',x,labelY+21);
+ const labelY=Math.max(104,y-188);
+ ctx.fillStyle='#d90452';rr(x-88,labelY,176,36,18);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2.4;rr(x-88,labelY,176,36,18);ctx.stroke();
+ ctx.fillStyle='#fff';ctx.font='900 19px system-ui,sans-serif';ctx.textAlign='center';
+ ctx.fillText('FORGING NOW!',x,labelY+25);
 }
 function drawMarkers(){
  for(const side of['left','right']){
@@ -734,7 +735,7 @@ function drawPlay(){
  for(let i=0;i<5;i++){ctx.fillStyle=i<G.integrity?'#ff2e63':'rgba(255,255,255,.18)';
    rr(118+i*30,688,22,20,5);ctx.fill();}
  // permanent content inventory strip, europa-nova style
- ctx.fillStyle='#ffd98a';ctx.font='bold 13px system-ui,sans-serif';ctx.textAlign='right';
+ ctx.fillStyle='rgba(255,217,138,.78)';ctx.font='bold 13px system-ui,sans-serif';ctx.textAlign='right';
  ctx.fillText('5 CASES · 35 FORGED DETAILS · 12 DETAIL KINDS · 3 TOOLS · ×5 WAIT BONUS · 1 LIVE BRUSH',856,706);
  ctx.textAlign='left';
  button(880,606,118,52,'UV LAMP ×'+G.uv,'#7a3aff',G.uv>0);
@@ -742,11 +743,11 @@ function drawPlay(){
  button(1150,606,102,52,G.paused?'RESUME':'PAUSE','#33455e',true);
  // accusation ledger: every number explained, europa-nova style
  if(G.log.length){
-   ctx.fillStyle='rgba(10,16,28,.82)';rr(872,664,380,50,9);ctx.fill();
-   ctx.strokeStyle='rgba(255,217,138,.4)';ctx.lineWidth=1.4;rr(872,664,380,50,9);ctx.stroke();
+   ctx.fillStyle='rgba(10,16,28,.66)';rr(872,664,380,50,9);ctx.fill();
+   ctx.strokeStyle='rgba(255,217,138,.28)';ctx.lineWidth=1.4;rr(872,664,380,50,9);ctx.stroke();
    ctx.font='bold 12.5px system-ui,sans-serif';ctx.textAlign='left';
    G.log.slice(0,2).forEach((line,i)=>{
-     ctx.fillStyle=i===0?'#ffe9b8':'#8fa5bd';
+     ctx.fillStyle=i===0?'rgba(255,233,184,.88)':'rgba(143,165,189,.8)';
      ctx.fillText((i===0?'▸ ':'  ')+line,884,684+i*19);});
  }
  // expanding rings where accusations landed
@@ -968,8 +969,8 @@ function setupShot(name){
  }else if(name==='decision'){
    startCase(4);G.score=3120;G.elapsed=58;G.dryLeft=17;G.integrity=3;G.uv=2;G.hints=1;
    G.details.forEach((d,i)=>{if(i<7){d.forged=true;d.forgedAt=2+i*4;}
-     if(i<4)d.found=true;});
-   G.forgedCount=7;G.foundCount=4;G.nextForgeIn=0;
+     if(i<3)d.found=true;});
+   G.forgedCount=7;G.foundCount=3;G.nextForgeIn=0;
    G.msg='Bonus ×5 is ripe — accuse now, or risk the paint drying?';
    G.log=['sign accused · base 100 ×4 wait + 75 streak = +475',
           'false accusation · integrity −1 · paint dries 4s faster'];

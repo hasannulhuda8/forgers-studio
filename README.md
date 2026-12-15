@@ -15,6 +15,21 @@ Every decision is the same trade-off. A freshly forged detail is worth
 and the forger keeps painting. Accuse early and safe, or wait and risk
 the canvas drying, which sells the fake as genuine.
 
+## The loop, step by step
+
+`wait → multiplier rises (×1→×5) → paint dries (timer falls) →
+false accusation (integrity −1, dries 4s faster) → tools
+(UV lamp / magnifier / turpentine) → progression (next case,
+faster forger, Neon Port climax)`
+
+Every screenshot shows one step of that loop: **hero** is the live
+brush mid-forgery with the wait bonus at ×3, **decision** is the
+ripe ×5 bonus against 17 seconds of wet paint, **signature** is
+the UV lamp making fresh paint glow violet, and **progression**
+is the three-tool choice that carries into the next case. The
+accusation ledger under the canvases explains every score:
+`base 100 × wait multiplier + streak = points`.
+
 ## Content
 
 - 5 paintings (cases): Harbor Dawn, Night Market, Observatory,
@@ -43,5 +58,8 @@ node serve.ts   # http://localhost:8123/
 Screenshot states: `?shot=hero`, `?shot=decision`, `?shot=signature`,
 `?shot=progression`, `?shot=title`.
 
-MIT licensed. The studio backdrop plate in `game/art/` was generated for
-this entry; both paintings are drawn by the game's own canvas code.
+MIT licensed. The studio backdrop and harbour plates in `game/art/`
+were generated for this entry; the paintings' objects and every
+forged difference are drawn by the game's own canvas code over the
+harbour plate, so the two canvases differ only where the forger
+has painted.
