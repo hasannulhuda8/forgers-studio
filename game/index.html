@@ -452,12 +452,31 @@ function drawLighthouse(c,side){
  ctx.beginPath();ctx.moveTo(96,86);ctx.lineTo(124,93);ctx.lineTo(96,102);ctx.closePath();ctx.fill();
 }
 function drawBoat(c,side){
- // hull
- ctx.fillStyle='#5e3a26';ctx.beginPath();ctx.moveTo(398,382);ctx.lineTo(534,382);
- ctx.lineTo(508,410);ctx.lineTo(424,410);ctx.closePath();ctx.fill();
- ctx.fillStyle='#8a5a34';ctx.fillRect(398,374,136,10);
- ctx.fillStyle='#31445e';ctx.fillRect(438,352,44,24);
- ctx.fillStyle='#ffd98a';ctx.fillRect(446,358,11,11);ctx.fillRect(464,358,11,11);
+ // reflection in the harbour water
+ ctx.fillStyle='rgba(255,190,110,.16)';
+ ctx.beginPath();ctx.ellipse(466,420,66,7,0,0,7);ctx.fill();
+ ctx.fillStyle='rgba(242,231,207,.13)';
+ ctx.beginPath();ctx.ellipse(466,430,44,5,0,0,7);ctx.fill();
+ // hull with a curved bow and plank lines
+ ctx.fillStyle='#5e3a26';ctx.beginPath();ctx.moveTo(392,380);
+ ctx.quadraticCurveTo(466,394,540,380);
+ ctx.quadraticCurveTo(524,408,500,412);ctx.lineTo(428,412);
+ ctx.quadraticCurveTo(404,406,392,380);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(30,18,10,.65)';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(402,392);ctx.quadraticCurveTo(466,402,530,392);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(416,402);ctx.quadraticCurveTo(466,410,516,402);ctx.stroke();
+ ctx.fillStyle='#8a5a34';ctx.fillRect(396,372,140,10);
+ ctx.fillStyle='#a87444';ctx.fillRect(396,372,140,3);
+ // cabin with a roof and lit portholes
+ ctx.fillStyle='#31445e';ctx.fillRect(436,350,46,24);
+ ctx.fillStyle='#1d2c42';ctx.beginPath();ctx.moveTo(432,352);ctx.lineTo(459,340);
+ ctx.lineTo(486,352);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#ffd98a';
+ ctx.beginPath();ctx.arc(449,362,5.5,0,7);ctx.fill();
+ ctx.beginPath();ctx.arc(469,362,5.5,0,7);ctx.fill();
+ ctx.strokeStyle='#8a5a34';ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.arc(449,362,5.5,0,7);ctx.stroke();
+ ctx.beginPath();ctx.arc(469,362,5.5,0,7);ctx.stroke();
  // mast + sail (detail stripe)
  ctx.strokeStyle='#3a2a1c';ctx.lineWidth=5;
  ctx.beginPath();ctx.moveTo(464,378);ctx.lineTo(464,272);ctx.stroke();
@@ -477,6 +496,12 @@ function drawBoat(c,side){
    ctx.closePath();ctx.fill();}
  ctx.fillStyle='#e63950';ctx.beginPath();ctx.moveTo(464,272);ctx.lineTo(490,279);
  ctx.lineTo(464,287);ctx.closePath();ctx.fill();
+ // rigging ropes from masthead to bow and stern, boom along the sail foot
+ ctx.strokeStyle='rgba(24,18,12,.85)';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(464,276);ctx.lineTo(536,378);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(464,276);ctx.lineTo(398,378);ctx.stroke();
+ ctx.strokeStyle='#3a2a1c';ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(462,370);ctx.lineTo(528,370);ctx.stroke();
  // small boat left-mid
  ctx.fillStyle='#24344c';ctx.beginPath();ctx.moveTo(176,356);ctx.lineTo(248,356);
  ctx.lineTo(232,374);ctx.lineTo(190,374);ctx.closePath();ctx.fill();
